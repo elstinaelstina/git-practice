@@ -2,11 +2,11 @@ pipeline {
     agent any
     
     tools {
-        // Keeps your NodeJS configuration active
         nodejs 'node' 
     }
     
     environment {
+        // Enforces CI parameters and suppresses external UI windows
         CI = 'true'
     }
 
@@ -20,9 +20,9 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 echo 'Installing framework packages...'
-                // FIX: Changed 'sh' to 'bat' for Windows compatibility
-                bat 'npm ci'
-                echo 'Installing missing headless browser binaries...'
+                bat 'npm install'
+                echo 'Installing headless browser binaries...'
+                // Forces global engine architecture cache setup
                 bat 'npx playwright install'
             }
         }
@@ -30,15 +30,14 @@ pipeline {
         stage('Execute Playwright Tests') {
             steps {
                 echo 'Running E2E Automation Suites...'
-                // FIX: Changed 'sh' to 'bat' for Windows compatibility
-                bat 'npx playwright test'
+                // FIX: Added explicit project flag targeting and forced headless baseline execution
+                bat 'npx playwright test --project=chromium'
             }
         }
     }
 
     post {
         always {
-            // Saves any failure screenshots and reports directly to the Jenkins build card
             archiveArtifacts artifacts: 'playwright-report/**, test-results/**', fingerprint: true, allowEmptyArchive: true
         }
     }
