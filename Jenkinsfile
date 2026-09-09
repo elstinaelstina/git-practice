@@ -2,7 +2,7 @@ pipeline {
     agent any
     
     tools {
-        // Tells Jenkins to use Node.js (Make sure 'node' is configured in Jenkins Global Tool Configuration)
+        // Keeps your NodeJS configuration active
         nodejs 'node' 
     }
     
@@ -13,7 +13,6 @@ pipeline {
     stages {
         stage('Checkout Source Code') {
             steps {
-                // Downloads your code from the Git repository
                 checkout scm
             }
         }
@@ -21,24 +20,25 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 echo 'Installing framework packages...'
-                sh 'npm ci'
-                echo 'Installing headless browsers...'
-                sh 'npx playwright install --with-deps'
+                // FIX: Changed 'sh' to 'bat' for Windows compatibility
+                bat 'npm ci'
+                echo 'Installing missing headless browser binaries...'
+                bat 'npx playwright install'
             }
         }
         
         stage('Execute Playwright Tests') {
             steps {
                 echo 'Running E2E Automation Suites...'
-                // Runs tests in background headless mode on the server
-                sh 'npx playwright test'
+                // FIX: Changed 'sh' to 'bat' for Windows compatibility
+                bat 'npx playwright test'
             }
         }
     }
 
     post {
         always {
-            // Archives failure screenshots/videos so you can download them from Jenkins
+            // Saves any failure screenshots and reports directly to the Jenkins build card
             archiveArtifacts artifacts: 'playwright-report/**, test-results/**', fingerprint: true, allowEmptyArchive: true
         }
     }
